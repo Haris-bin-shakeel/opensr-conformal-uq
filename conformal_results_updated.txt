@@ -1,0 +1,6 @@
+=== CONFORMAL CALIBRATION RESULTS (NeurIPS Aligned) ===
+Date         : 2026-07-07 07:24
+Epsilon      : 0.1
+Alpha        : 0.1
+Kernel       : 5x5
+Images       : 25 cal + 25 test
