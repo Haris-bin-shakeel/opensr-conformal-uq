@@ -129,7 +129,7 @@ If you find this experimental integration useful for your research, please consi
   year = {2026},
   publisher = {GitHub},
   journal = {GitHub repository},
-  howpublished = {\url{https://github.com/mharis/opensr-conformal-uq}}
+  howpublished = {\url{https://github.com/Haris-bin-shakeel/opensr-conformal-uq}}
 }
 ```
 
