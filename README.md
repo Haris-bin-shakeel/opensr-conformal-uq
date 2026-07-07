@@ -116,9 +116,9 @@ This work provides an empirical proof-of-concept that the Conformal Risk Control
 - **Task-Aware Calibration:** Tailoring the $D_p$ error metric to specific downstream tasks, such as semantic segmentation (e.g., mapping building footprints) rather than pure $L_1$ pixel reconstruction.
 
 ## References
-1. **OpenSR:** Trustworthy Super-Resolution of Multispectral Sentinel-2 Imagery with Latent Diffusion. *Donike et al.* (European Space Agency, Φ-lab). [Link](https://opensr.eu)
-2. **NeurIPS 2025:** Image Super-Resolution with Guarantees via Conformalized Generative Models. *Adame et al.*
-3. **Sen2NAIP Benchmark:** A cross-sensor dataset for optical satellite image super-resolution.
+1. **OpenSR:** Trustworthy Super-Resolution of Multispectral Sentinel-2 Imagery with Latent Diffusion. *Donike et al.* (European Space Agency, Φ-lab). [[Link]](https://opensr.eu)
+2. **NeurIPS 2025:** Image Super-Resolution with Guarantees via Conformalized Generative Models. *Adame et al.* [[Link]](https://arxiv.org/abs/2405.15049)
+3. **Sen2NAIP Benchmark:** A cross-sensor dataset for optical satellite image super-resolution. [[Link]](https://huggingface.co/datasets/isp-uv-es/SEN2NAIP)
 
 ## Citation
 If you find this experimental integration useful for your research, please consider citing:
