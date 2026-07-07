@@ -124,7 +124,7 @@ This work provides an empirical proof-of-concept that the Conformal Risk Control
 If you find this experimental integration useful for your research, please consider citing:
 ```bibtex
 @misc{opensr_conformal_2026,
-  author = {Haris, Muhammad},
+  author = {Muhammad Haris},
   title = {Trustworthy Satellite Super-Resolution via Conformal Risk Control},
   year = {2026},
   publisher = {GitHub},
