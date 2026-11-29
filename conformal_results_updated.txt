@@ -1,6 +1,32 @@
-=== CONFORMAL CALIBRATION RESULTS (NeurIPS Aligned) ===
-Date         : 2026-07-07 07:24
+=== CONFORMAL CALIBRATION RESULTS (NeurIPS-aligned, DDIM-50/eta-0.95 run) ===
+Date         : 2026-07-07 07:24 (original run) / completed 2026-08-08 from notebook outputs
 Epsilon      : 0.1
 Alpha        : 0.1
 Kernel       : 5x5
-Images       : 25 cal + 25 test
+Images       : 25 cal + 25 test (SEN2NAIP cross-sensor, first 50 sorted ROIs)
+Passes       : 10 per ROI (seeds i + 1000*(roi_idx+1))
+Sampler      : DDIM, sampling_steps=50, sampling_eta=0.95, opensr-model (pip), histogram_matching=True (package default)
+
+Calibration failure pixels : 229,612 / 5,856,400 (3.92%)
+
+--- Method 1: Raw pixel sigma ---
+t_alpha        = 0.001908
+Cal FNR        = 0.1000 (target <= 0.1)
+Cal mask size  = 27.3%
+Test FNR       = 0.0542
+Test mask size = 31.2%
+Halluc pixels  = 8,896 / 5,856,400 (0.15%)
+Spearman r     = 0.5142 (p ~ 0)
+
+--- Method 2: Patch sigma (5x5 patch variance, conformal risk control) ---
+t_alpha        = 0.003429
+Cal FNR        = 0.1000 (target <= 0.1)
+Cal mask size  = 28.1%
+Test FNR       = 0.0210
+Test mask size = 31.6%
+Halluc pixels  = 3,450 / 5,856,400 (0.06%)
+Spearman r     = 0.5879 (p ~ 0)
+
+Note: this file completes the earlier truncated version; all values transcribed
+verbatim from the committed notebook's embedded cell outputs (conformal_calibration.ipynb,
+cells 3-4). Full pinned protocol: see PROTOCOL.md.
