@@ -68,3 +68,9 @@ reproduced before Arm A/B results are reported.
 Each arm writes a JSON receipt: package versions, config dump, checkpoint hash,
 per-ROI wall-clock, GPU name, completed pass index (resume support). Receipts
 are committed alongside results.
+
+## 8. Run notes (2026-08, three-arm comparison — supersedes [PENDING] markers)
+- Env: Python 3.12, pip CUDA torch wheels, opensr-model 1.1.1; GPU: RTX 3090 (TF32 on).
+- Arm A amendment: the legacy DDIM path cannot run 1000 steps (CompVis off-by-one, alphacums[1000] OOB). Arm A therefore uses the library's original-steps path: p_sample_ddim(use_original_steps=True, temperature=1.0) over reversed(range(1000)) with the eta=1.0 full-schedule sigmas (exact ancestral DDPM). See uq2_sampler.py forward_ddpm_full().
+- Arm V reference gate outcome: rank statistics and sigma aggregates reproduce the June run almost exactly (Spearman within 0.018; cal sigma means identical to 5 decimals; t_alpha within 3%); tail metrics (FNR, hallucination counts) shift with hardware/env (T4 fp32 vs 3090 TF32 — diffusion trajectories diverge). The CRC bound (FNR <= alpha) held in all arms on both hardwares.
+- Full per-arm receipts and conformal outputs: results/ directory.

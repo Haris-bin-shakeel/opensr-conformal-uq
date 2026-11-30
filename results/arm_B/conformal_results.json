@@ -1,0 +1,29 @@
+{
+  "arm_dir": "/home/niche-3/Documents/haiderali/Haris_Tukl_Intern/conformal_prediction/uq2_runs/arm_B",
+  "epsilon": 0.1,
+  "alpha": 0.1,
+  "cal_fail_px": 305567,
+  "test_fail_px": 205801,
+  "total_px_per_split": 5856400,
+  "raw": {
+    "t_alpha": 0.0023360227933153506,
+    "cal_fnr": 0.09999770917671083,
+    "cal_mask": 0.31134570726043304,
+    "test_fnr": 0.0632747168381106,
+    "test_mask": 0.3557750495184755,
+    "halluc_px": 13022,
+    "halluc_rate": 0.0022235503039409877,
+    "spearman": 0.5017828476684819
+  },
+  "patch": {
+    "t_alpha": 0.004021059954538941,
+    "cal_fnr": 0.09999770917671083,
+    "cal_mask": 0.3201005737313025,
+    "test_fnr": 0.04489288195878543,
+    "test_mask": 0.36469383921863263,
+    "halluc_px": 9239,
+    "halluc_rate": 0.001577590328529472,
+    "spearman": 0.5711775838078381
+  },
+  "minutes": 0.1
+}

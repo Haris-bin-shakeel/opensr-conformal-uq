@@ -1,0 +1,38 @@
+{
+  "arm_dir": "/home/niche-3/Documents/haiderali/Haris_Tukl_Intern/conformal_prediction/uq2_runs/arm_V",
+  "epsilon": 0.1,
+  "alpha": 0.1,
+  "cal_fail_px": 331981,
+  "test_fail_px": 213899,
+  "total_px_per_split": 5856400,
+  "raw": {
+    "t_alpha": 0.001959616900421679,
+    "cal_fnr": 0.09999969877794211,
+    "cal_mask": 0.2921958882589987,
+    "test_fnr": 0.0669615098714814,
+    "test_mask": 0.3332583156888191,
+    "halluc_px": 14323,
+    "halluc_rate": 0.002445700430298477,
+    "spearman": 0.49633596464410595
+  },
+  "patch": {
+    "t_alpha": 0.0035088328877463937,
+    "cal_fnr": 0.09999969877794211,
+    "cal_mask": 0.2940941534048221,
+    "test_fnr": 0.04302497907891108,
+    "test_mask": 0.3307152858411311,
+    "halluc_px": 9203,
+    "halluc_rate": 0.0015714432074311864,
+    "spearman": 0.5706660456755945
+  },
+  "ref_deltas": {
+    "spearman_raw": -0.017864035355894037,
+    "spearman_patch": -0.017233954324405443,
+    "test_fnr_raw": 0.012761509871481405,
+    "test_fnr_patch": 0.022024979078911076,
+    "t_alpha_raw": 5.1616900421679046e-05,
+    "t_alpha_patch": 7.983288774639349e-05
+  },
+  "PORT_VALIDATION_GATE": "FAIL",
+  "minutes": 0.1
+}
