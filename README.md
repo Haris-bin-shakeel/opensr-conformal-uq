@@ -1,5 +1,20 @@
 # Conformal Risk Control for Diffusion-Based Satellite Super-Resolution
 
+> **Current research status:** This repository is an experimental foundation,
+> not a validated deployment system. The historical description below includes
+> claims about conformal risk control and distribution-free FNR guarantees;
+> those claims have not been established for the current pooled-pixel
+> calibration implementation. Empirical calibration results alone are not a
+> finite-sample guarantee. Formal claims require a theorem-compatible procedure
+> and verified assumptions, including the choice of exchangeable units.
+>
+> The original evaluation uses the HR reference for WCT matching and is
+> therefore reference-assisted. The additive HR-free inference components and
+> empirical masking baseline are preliminary; the latter is not CRC.
+> The historical Arm V reference gate has not been reproduced successfully.
+> See [legacy baseline documentation](docs/LEGACY_BASELINE.md) for details.
+
+
 **Bounding confident hallucinations in diffusion-based satellite super-resolution:
 the patch-variance uncertainty construction of Adame, Csillag & Goedert
 (NeurIPS 2025), calibrated with conformal risk control (Angelopoulos et al.)
