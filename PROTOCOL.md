@@ -1,5 +1,28 @@
 # PROTOCOL.md — exact reproduction protocol (conformal UQ on LDSR-S2 / SEN2NAIP)
 
+> **Audit notice — historical protocol:** The text below records the original
+> experimental protocol and run notes. It is not an exact, fully pinned
+> reproduction specification. Several statements differ from the original
+> implementation or remain unverified:
+>
+> - The sampler resets the ROI index for each calibration/test split; it does
+>   not use a single global 0–49 index for both splits.
+> - The implementation computes raw uncertainty as the mean over bands of
+>   `stack.std(dim=0)` (PyTorch's default correction). Its patch score is
+>   `sqrt(clamp(mean_band(box(mean(X**2)) - box(mean(X))**2), min=1e-12))`.
+>   These differ from the formulas in section 5 below.
+> - The HR array is reordered by `[2,1,0,3]`, but the physical band identity
+>   of the inspected demo file has not been independently established.
+> - WCT uses the same ROI's HR reference, so the legacy evaluation is
+>   reference-assisted. Pooled empirical FNR calibration alone does not
+>   establish a finite-sample conformal risk guarantee.
+> - The historical Arm V reference gate was not reproduced in the audited
+>   reruns. Hardware/TF32 is a hypothesis, not a confirmed cause.
+>
+> See `docs/LEGACY_BASELINE.md` and the current `README.md`. Historical
+> assertions below must be interpreted in light of this notice.
+
+
 Everything needed to reproduce every number in the README, pinned.
 (Values marked [PENDING] are filled when the corresponding run completes.)
 
