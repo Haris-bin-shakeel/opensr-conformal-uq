@@ -1,120 +1,100 @@
-# Conformal Risk Control for Diffusion-Based Satellite Super-Resolution
+# Satellite Super-Resolution Uncertainty: Research Foundation
 
-> **Current research status:** This repository is an experimental foundation,
-> not a validated deployment system. The historical description below includes
-> claims about conformal risk control and distribution-free FNR guarantees;
-> those claims have not been established for the current pooled-pixel
-> calibration implementation. Empirical calibration results alone are not a
-> finite-sample guarantee. Formal claims require a theorem-compatible procedure
-> and verified assumptions, including the choice of exchangeable units.
->
-> The original evaluation uses the HR reference for WCT matching and is
-> therefore reference-assisted. The additive HR-free inference components and
-> empirical masking baseline are preliminary; the latter is not CRC.
-> The historical Arm V reference gate has not been reproduced successfully.
-> See [legacy baseline documentation](docs/LEGACY_BASELINE.md) for details.
+This repository is an **experimental research foundation** for studying
+uncertainty and reference-defined errors in satellite image super-resolution.
+It builds on the original LDSR-S2 / SEN2NAIP workflow and adds preliminary
+HR-free inference interfaces, regression tests, and CPU test automation.
 
-
-**Bounding confident hallucinations in diffusion-based satellite super-resolution:
-the patch-variance uncertainty construction of Adame, Csillag & Goedert
-(NeurIPS 2025), calibrated with conformal risk control (Angelopoulos et al.)
-for false-negative-rate guarantees, applied to the LDSR-S2 latent-diffusion
-model on the SEN2NAIP cross-sensor benchmark.**
+**Status:** Not a validated deployment system. The empirical pooled-pixel
+calibration procedures here do not, by themselves, establish a finite-sample
+conformal risk guarantee. Formal guarantees require a theorem-compatible method
+and verified assumptions, including the choice of exchangeable units.
 
 Research conducted at the Deep Learning Lab (DLL), TUKL — NUST SEECS, Islamabad.
 
-> **Status (active research):** a two-sampler comparison (DDIM-50 vs full
-> 1000-step DDPM sampling) is currently running to test whether the variance
-> collapse reported below is a sampler artifact. Results, with a fully pinned
-> reproduction protocol, will be added here. See `PROTOCOL.md`.
+## What is in the repository?
 
-## Why this matters
+- `uq2_sampler.py`: original multi-pass LDSR-S2 sampling workflow, including
+  sampler arms V, A, and B and saved uncertainty artifacts.
+- `uq2_conformal.py`: original reference-defined error, empirical threshold,
+  trusted-mask and FNR evaluation.
+- `hr_free_scores.py` and `hr_free_inference.py`: preliminary interfaces for
+  summarizing multiple SR passes without an HR input.
+- `ldsr_generator.py`: a callable adapter for a supplied LDSR-S2 model.
+- `empirical_mask.py`: an empirical pooled-pixel threshold and mask baseline.
+  It is **not** an implementation of conformal risk control.
+- `tests/`: regression and synthetic unit tests.
+- [Legacy baseline documentation](docs/LEGACY_BASELINE.md): behavior,
+  reproduction status and known limitations.
 
-Generative super-resolution models hallucinate. In Earth observation this is a
-safety problem, not a cosmetic one: a model that confidently draws a building or
-field that does not exist — with *low* variance across stochastic generations —
-will pass any naive uncertainty check. This repository makes that failure mode
-measurable and bounded: it applies Conformal Risk Control to LDSR-S2 outputs on
-SEN2NAIP, producing a distribution-free bound on the false-negative rate of
-hallucination detection.
+The original evaluation applies a whitening–coloring transform to the mean SR
+using the same ROI's HR reference. Its results are therefore **reference-assisted**,
+not HR-free inference results. The HR-free components are additive and have not
+been validated as a complete deployment system.
 
-## What was found (DDIM, 50 steps, η = 0.95 — see Protocol)
+## CPU tests
 
-1. **Near-constant pixel-wise σ.** Across 10 stochastic passes, the pixel-wise σ
-   of LDSR-S2 collapses toward a narrow range, so raw variance only weakly tracks
-   true reconstruction error (Spearman r = 0.5142). Whether this is a property of
-   the model, of the fast DDIM sampling settings, or of the per-pass spectral
-   correction (the package default `histogram_matching=True` re-maps every pass
-   onto the LR histograms) is **exactly what the ongoing two-sampler comparison
-   is designed to separate** — no causal claim is made here yet.
-2. **Patch-wise conformal calibration restores a usable signal.** Replacing raw
-   pixel variance with 5×5 patch statistics + conformal risk control raises
-   error correlation (Spearman 0.5142 → 0.5879) and reduces confident-hallucination
-   pixels by >60 % at an equal trusted-mask budget.
+The CPU test workflow is configured in `.github/workflows/cpu-tests.yml`.
+It uses the direct dependency versions in `requirements-test.txt`. On a
+compatible Linux/Python 3.13 environment, an example test setup is:
 
-## Audited results (SEN2NAIP cross-sensor, α = 0.1, ε = 0.1, 25 cal / 25 test ROIs)
+~~~bash
+python -m pip install \
+  --index-url https://pypi.org/simple \
+  --extra-index-url https://download.pytorch.org/whl/cpu \
+  -r requirements-test.txt
+python -m pip check
+python -m pytest -q -p no:cacheprovider tests
+~~~
 
-Sampler: DDIM, 50 steps, η = 0.95, package-default spectral correction
-(`histogram_matching=True`); per-pass seeds `i + 1000·(roi_idx+1)`; the
-whitening–colouring transform is applied **only to the mean SR image** before
-Dp scoring — both σ maps are computed from the (spectrally corrected) pass
-outputs directly.
+The GitHub CPU workflow passed on the foundation branch. Direct dependencies
+are pinned, but transitive dependencies are not locked. CPU tests do not
+validate GPU inference, checkpoint provenance, geospatial inputs, or
+scientific generalization. Model inference requires additional dependencies,
+a compatible checkpoint and independently verified input preprocessing.
 
-| Metric | Baseline (raw σ) | Proposed (patch σ + CRC) |
+## Historical reference-assisted results
+
+The original README reported the following SEN2NAIP cross-sensor results for
+DDIM 50 steps, η = 0.95, 10 passes, α = 0.1, ε = 0.1 and a 25/25
+calibration/test split. These values are preserved as historical results;
+they are **not a formal risk guarantee**.
+
+| Metric | Raw uncertainty | Patch uncertainty |
 | :-- | :-- | :-- |
-| Test FNR | 0.0542 | **0.0210** |
-| Spearman correlation (σ vs error) | 0.5142 | **0.5879** |
-| Trusted mask size | 31.2 % | **31.6 %** |
-| Confident hallucinations | 0.15 % (8,896 px) | **0.06 % (3,450 px)** |
+| Test FNR | 0.0542 | 0.0210 |
+| Spearman correlation (uncertainty vs error) | 0.5142 | 0.5879 |
+| Trusted mask size | 31.2% | 31.6% |
+| Confident failures | 8,896 pixels | 3,450 pixels |
 
-## Method provenance (stated precisely)
+A subsequent user-executed 50-ROI/10-pass Kaggle rerun did not pass the
+historical Arm V reference gate: reported test FNR was approximately 0.06798
+(raw) and 0.04319 (patch). The reason for the discrepancy is unresolved.
+See the legacy documentation and `PROTOCOL.md`; historical protocol and code
+differences must not be silently treated as equivalent.
 
-- **σ construction follows Adame et al. exactly:** patch variance via the
-  second-moment decomposition `E[X²∗K] − (E[X∗K])²` with a 5×5 box kernel K —
-  their proposed way of smoothing uncertainty without undoing the
-  super-resolution.
-- **The calibrated guarantee differs by design:** Adame et al.'s Eq. (1)
-  controls the expected *supremum* fidelity error over the trusted mask;
-  this repository instead controls the pixel-pooled **false-negative rate**
-  P(σ ≤ t | D_p > ε) ≤ α via conformal risk control (Angelopoulos et al.,
-  2022) — the classic FNR instantiation of CRC. Both are valid conformal
-  guarantees; they are different theorems.
-- **Known deviations from Adame et al.:** comparisons in 4-band reflectance
-  space rather than Lab (Lab is undefined for NIR); D_p computed as the 5×5
-  box average of the band-mean absolute error (a conservative variant of
-  their neighborhood-averaged metric — |diff|∗K ≥ |diff∗K|); no additional
-  Gaussian blur after the patch-variance map.
+## Interpretation and limitations
 
-## Protocol (summary — full details in `PROTOCOL.md`)
+- Failure labels use a reference-defined local error threshold. FNR here means
+  missed failures divided by all failures; trusted area has a different
+  denominator. Neither quantity alone is a guarantee about future scenes.
+- The patch score uses smoothed moments and can mix sample variation with
+  spatial structure and boundary effects. Related smoothed-moment ideas
+  appear in prior work; exact method equivalence is not established here.
+- LR/HR channel identity, preprocessing, registration, validity masks and
+  cross-sensor reference differences require verification for each dataset.
+  A one-ROI exploratory check showed strong sensitivity to reference
+  harmonization; it does not establish general performance.
+- Geographic independence, model training-data overlap, distribution shifts,
+  multi-hardware reproducibility and end-to-end deployment remain open.
+- The repository's licensing and the separate terms of datasets, models and
+  dependencies require owner review before reuse or redistribution.
 
-- **Dataset:** SEN2NAIP (Aybar et al., *Scientific Data*, 2024,
-  doi:10.1038/s41597-024-04214-y), `cross-sensor` split, the first 50 ROI folders
-  in sorted order: ROIs 1–25 = calibration, 26–50 = test. `lr.tif` (10 m, /10000)
-  and `hr.tif` (2.5 m, /255, band order remapped to RGB-NIR) as distributed.
-- **Model:** LDSR-S2 (`opensr-model` v1.1.1, checkpoint `opensr-ldsrs2_v1_0_0.ckpt`)
-  — Donike et al., IEEE JSTARS 2025, doi:10.1109/JSTARS.2025.3542220, developed
-  within the ESA OpenSR project.
-- **Uncertainty:** 10 stochastic passes per ROI; σ_patch = sqrt(band-mean of
-  5×5-box patch variance), variance formed as E[X²] − E[X]² over passes,
-  clamped at 1e-12.
-- **Conformal calibration:** D_p = 5×5 box-averaged band-mean L1 error;
-  bisection for the largest t_α with FNR ≤ α on the calibration split
-  (conformal risk control).
+## Related work
 
-## Current work — multimodal reliability adapter (design stage)
-
-A trainable adapter (SAR guidance via a frozen SSL4EO-S12 Sentinel-1 encoder,
-land-cover priors, cross-attention) on top of a frozen diffusion backbone is in
-the design/feasibility stage. No evaluated results are claimed here yet; this
-section will be updated when audited numbers exist.
-
-## Limitations (stated up front)
-
-- 50 ROIs, single checkpoint, single scene domain (US NAIP coverage).
-- All reported numbers so far are from one sampler setting (DDIM-50/η 0.95);
-  the sampler- and spectral-correction-dependence is under active measurement.
-- Per-pass spectral correction (package default) may compress inter-pass
-  variance; quantifying this is part of the ongoing comparison.
+Adame et al. study conformalized generative super-resolution; Angelopoulos et
+al. develop conformal risk control under stated assumptions. Their methods
+inform this research but do not automatically certify this implementation.
 
 ## Citations
 
