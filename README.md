@@ -21,6 +21,7 @@ Research conducted at the Deep Learning Lab (DLL), TUKL — NUST SEECS, Islamaba
 - `hr_free_scores.py` and `hr_free_inference.py`: preliminary interfaces for
   summarizing multiple SR passes without an HR input.
 - `ldsr_generator.py`: a callable adapter for a supplied LDSR-S2 model.
+- `input_contract.py`: optional caller-declared input checks; [usage and limitations](docs/INPUT_CONTRACT.md).
 - `empirical_mask.py`: an empirical pooled-pixel threshold and mask baseline.
   It is **not** an implementation of conformal risk control.
 - `tests/`: regression and synthetic unit tests.
